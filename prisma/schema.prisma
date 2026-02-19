@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdArenas    Arena[]
+  participatedArenas ArenaParticipant[]
+
+  @@map("users")
+}
+
+model Arena {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  capacity    Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id])
+
+  participants ArenaParticipant[]
+
+  @@map("arenas")
+}
+
+model ArenaParticipant {
+  id        String   @id @default(uuid())
+  joinedAt  DateTime @default(now())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  arenaId   String
+  arena     Arena    @relation(fields: [arenaId], references: [id])
+
+  @@unique([userId, arenaId])
+  @@map("arena_participants")
+}
